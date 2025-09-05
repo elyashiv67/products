@@ -1,0 +1,55 @@
+const express = require('express');
+const router = express.Router();
+//ספרייה של קבצים
+const multer = require('multer');
+//ספרייה שנותנת לי לערוך קבצים שנמצאים בשרת ע"י פקודות
+const fs = require('fs');
+
+
+
+let products = [];
+let nextId = 1;
+
+
+if(!fs.existsSync('uploads')){
+    fs.mkdirSync('uploads');
+}
+
+//אובייקט להעלאת קבצים
+const storage = multer.diskStorage({
+    destination: (req, file, cb) =>{
+        cb(null,'/uploads');
+    },
+    filename: (req, file, cb) => {
+        let id = req.params.id ? req.params.id : nextID;
+        let finalFileName = `${id}${path.extname(file.originalname)}`;
+        cb(null,finalFileName);
+    }
+});
+const upload = multer({ storage:storage });
+
+// router אלא אני אכתוב  app מכיוון שזה קובץ מכוון ולא הקובץ של השרת עצמו אני לא אכתוב
+router.get("/arr",(req,res)=>{
+res.json(products);
+});
+
+
+router.post("/add",upload.single('myFile'),(req,res)=>{
+    let name = req.body.name;
+    if(!name){
+       return res.json({message:"please enter a valid text"});
+    }
+        
+        let id = nextId++;
+        let price = req.body.price;
+        let filename = req.file ? req.file.filename : null;
+        let product = {id,name,price:parseFloat(price),filename};
+        products[id] = product;
+        res.json({message:"ok the product has been added"});
+    
+
+});
+
+
+//ופה אני שולח אותו לקובץ השרת
+module.exports = router;
