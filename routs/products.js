@@ -90,5 +90,38 @@ router.get('/:id',(req,res)=>{
 })
 
 
+router.patch("/:id",upload.single('myFile'),(req,res)=>{
+    let id = Number(req.params.id);
+
+ if(isNaN(id)){
+    return res.json({message:"id is not valid"});
+ }
+
+ let product = products[id];
+
+ if(!product){
+        return res.json({message:"not exist"});
+    };
+
+    let oldFileName = product.filename;
+    let newFileName = req.file ? req.file.filename : null;
+
+    if(oldFileName && newFileName && newFileName !== oldFileName){
+        if(fs.existsSync(path.join('images',oldFileName))){
+           fs.unlinkSync(path.join('images',oldFileName));
+        }
+        product.filename = newFileName;
+    }
+ 
+ let name = req.body.name;
+ let price = parseFloat(req.body.price);
+ if(name) product.name = name;
+ if(price) product.price = price;
+
+ res.json({message:"updated"});
+
+});
+
+
 //ופה אני שולח אותו לקובץ השרת
 module.exports = router;
