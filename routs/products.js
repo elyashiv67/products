@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const path = require('path');
 //ספרייה של קבצים
 const multer = require('multer');
 //ספרייה שנותנת לי לערוך קבצים שנמצאים בשרת ע"י פקודות
@@ -11,8 +12,8 @@ let products = [];
 let nextId = 1;
 
 
-if(!fs.existsSync('uploads')){
-    fs.mkdirSync('uploads');
+if(!fs.existsSync('images')){
+    fs.mkdirSync('images');
 }
 
 //אובייקט להעלאת קבצים
@@ -49,6 +50,44 @@ router.post("/add",upload.single('myFile'),(req,res)=>{
     
 
 });
+
+
+router.delete('/:id',(req,res)=>{
+ let currentId = Number(req.params.id);
+
+ if(isNaN(currentId)){
+    return res.json({message:"id is not valid"});
+ }
+
+ let product = products[currentId];
+
+ if(!product){
+        return res.json({message:"not exist"});
+    }
+products[currentId] = null;
+if(product.filename){
+if(fs.existsSync(path.join('images',product.filename))){
+    fs.unlinkSync(path.join('images',product.filename));
+}
+}
+
+res.json({message:"this item deleted"});
+});
+
+router.get('/:id',(req,res)=>{
+    let id = Number(req.params.id);
+
+ if(isNaN(id)){
+    return res.json({message:"id is not valid"});
+ }
+
+ let product = products[id];
+
+ if(!product){
+        return res.json({message:"not exist"});
+    };
+    res.json(product);
+})
 
 
 //ופה אני שולח אותו לקובץ השרת
